@@ -1,0 +1,85 @@
+<aside class="sidebar d-flex flex-column flex-shrink-0 p-3 d-none d-md-flex">
+    <div class="sidebar-header d-flex align-items-center mb-3 px-2">
+        <div class="sidebar-brand d-flex align-items-center text-decoration-none flex-grow-1">
+            <div class="text-success me-2" style="color: var(--primary-color) !important;">
+                <svg fill="none" height="22" viewBox="0 0 48 48" width="22" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 6H42L36 24L42 42H6L12 24L6 6Z" fill="currentColor"></path>
+                </svg>
+            </div>
+            <span class="fw-bold" style="color: var(--text-primary); font-size: 1.1rem;">Kütüphane</span>
+        </div>
+        <div class="sidebar-actions d-flex align-items-center gap-2 ms-3">
+            <button class="btn-theme-toggle" onclick="toggleDarkMode()" title="Tema Değiştir" id="themeToggleBtn">
+                <span class="material-symbols-outlined" style="font-size: 18px;" id="themeIcon">dark_mode</span>
+            </button>
+            <button class="btn-theme-toggle" onclick="cikisYap()" title="Çıkış Yap">
+                <span class="material-symbols-outlined" style="font-size: 18px;">logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Kullanıcı Bilgileri -->
+    <div class="d-flex align-items-center justify-content-between px-2 mb-2">
+        <div>
+            <div class="fw-medium" id="sidebarUserName" style="color: var(--text-primary);">Yükleniyor...</div>
+            <div class="text-muted" style="font-size: 0.8rem;" id="sidebarUserRole">Admin</div>
+        </div>
+        <button class="btn-theme-toggle d-flex align-items-center gap-1" data-bs-toggle="modal"
+            data-bs-target="#profilModal" title="Profil">
+            <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
+            <span style="font-size: 0.85rem;">Profil</span>
+        </button>
+    </div>
+
+    <hr class="my-1" style="border-color: var(--border-color);">
+
+    <nav class="nav flex-column gap-1">
+        <a href="#" class="nav-link active" id="nav-dashboard" onclick="bolumDegistir('dashboard')">
+            <span class="material-symbols-outlined">dashboard</span>
+            Dashboard
+        </a>
+        <a href="#" class="nav-link" id="nav-kitaplar" onclick="bolumDegistir('kitaplar')">
+            <span class="material-symbols-outlined">book</span>
+            Kitaplar
+        </a>
+        <a href="#" class="nav-link" id="nav-uyeler" onclick="bolumDegistir('uyeler')">
+            <span class="material-symbols-outlined">person</span>
+            Üyeler
+            <span class="badge bg-warning text-dark ms-auto" id="sidebarBekleyenBadge"
+                style="display: none; font-size: 0.7rem;">0</span>
+        </a>
+        <a href="#" class="nav-link" id="nav-odunc" onclick="bolumDegistir('odunc')">
+            <span class="material-symbols-outlined">output</span>
+            Ödünç Ver
+        </a>
+        <a href="#" class="nav-link" id="nav-iade" onclick="bolumDegistir('iade')">
+            <span class="material-symbols-outlined">input</span>
+            İade Al
+        </a>
+        <a href="#" class="nav-link" id="nav-talepler" onclick="bolumDegistir('talepler')">
+            <span class="material-symbols-outlined">pending_actions</span>
+            Kitap Talepleri
+            <span class="badge bg-info text-white ms-auto" id="sidebarTalepBadge"
+                style="display: none; font-size: 0.7rem;">0</span>
+        </a>
+        <a href="#" class="nav-link" id="nav-uzatmalar" onclick="bolumDegistir('uzatmalar')">
+            <span class="material-symbols-outlined">schedule</span>
+            Uzatma Talepleri
+            <span class="badge bg-warning text-dark ms-auto" id="sidebarUzatmaBadge"
+                style="display: none; font-size: 0.7rem;">0</span>
+        </a>
+        <a href="#" class="nav-link" id="nav-kategoriler" onclick="bolumDegistir('kategoriler')">
+            <span class="material-symbols-outlined">category</span>
+            Kategoriler
+        </a>
+        <a href="#" class="nav-link" id="nav-hareketler" onclick="bolumDegistir('hareketler')">
+            <span class="material-symbols-outlined">history</span>
+            Hareketler
+        </a>
+        <hr class="my-2" style="border-color: var(--border-color);">
+        <a href="#" class="nav-link" id="nav-secenekler" onclick="bolumDegistir('secenekler')">
+            <span class="material-symbols-outlined">settings</span>
+            Seçenekler
+        </a>
+    </nav>
+</aside>

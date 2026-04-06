@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body>
+    <div class="d-flex">
+        <%- include('../partials/sidebar') %>
+
+            <div class="main-content d-flex flex-column h-100">
+
+                <div id="dashboard-bolumu">
+                    <header class="mb-4">
+                        <h1 class="h3 fw-bold mb-0">Dashboard</h1>
+                        <p class="text-muted mb-0 mt-1">Kütüphane genel durumu ve istatistikleri</p>
+                    </header>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6 col-lg-4 col-xl-2">
+                            <div class="stat-card clickable" onclick="bolumDegistir('kitaplar')">
+                                <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">
+                                    <span class="material-symbols-outlined">book</span>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="statToplamKitap">-</span>
+                                    <span class="stat-label">Toplam Kitap</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4 col-xl-2">
+                            <div class="stat-card clickable" onclick="bolumDegistir('uyeler')">
+                                <div class="stat-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+                                    <span class="material-symbols-outlined">person</span>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="statToplamUye">-</span>
+                                    <span class="stat-label">Toplam Üye</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4 col-xl-2">
+                            <div class="stat-card clickable" onclick="bolumDegistir('odunc')">
+                                <div class="stat-icon" style="background: rgba(249, 115, 22, 0.15); color: #f97316;">
+                                    <span class="material-symbols-outlined">swap_horiz</span>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="statOduncteki">-</span>
+                                    <span class="stat-label">Ödünçteki</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4 col-xl-2">
+                            <div class="stat-card clickable" onclick="bolumDegistir('odunc')">
+                                <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">
+                                    <span class="material-symbols-outlined">warning</span>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="statGecikmis">-</span>
+                                    <span class="stat-label">Gecikmiş</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4 col-xl-2">
+                            <div class="stat-card clickable" onclick="bolumDegistir('kategoriler')">
+                                <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+                                    <span class="material-symbols-outlined">category</span>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="statKategori">-</span>
+                                    <span class="stat-label">Kategori</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4 col-xl-2">
+                            <div class="stat-card clickable" onclick="bolumDegistir('hareketler')">
+                                <div class="stat-icon" style="background: rgba(6, 182, 212, 0.15); color: #06b6d4;">
+                                    <span class="material-symbols-outlined">trending_up</span>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="statBuAy">-</span>
+                                    <span class="stat-label">Bu Ay İşlem</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="table-card p-4">
+                                <h5 class="fw-bold mb-3">
+                                    <span class="material-symbols-outlined me-2"
+                                        style="vertical-align: middle; color: var(--primary-color);">local_fire_department</span>
+                                    En Çok Ödünç Alınan Kitaplar
+                                </h5>
+                                <div id="enCokOduncListesi">
+                                    <div class="text-center text-muted py-3">Yükleniyor...</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="table-card p-4">
+                                <h5 class="fw-bold mb-3">
+                                    <span class="material-symbols-outlined me-2"
+                                        style="vertical-align: middle; color: var(--primary-color);">schedule</span>
+                                    Son İşlemler
+                                </h5>
+                                <div id="sonIslemlerListesi">
+                                    <div class="text-center text-muted py-3">Yükleniyor...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="kitaplar-bolumu" class="d-none">
+                    <header class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3 fw-bold mb-0">Kitap Yönetimi</h1>
+                        <button class="btn btn-primary-custom d-flex align-items-center gap-2" data-bs-toggle="modal"
+                            data-bs-target="#ekleModal">
+                            <span class="material-symbols-outlined">add</span>
+                            Yeni Kitap Ekle
+                        </button>
+                    </header>
+
+                    <main class="table-card">
+                        <!-- Gelişmiş Arama ve Filtreleme -->
+                        <div class="filter-section mb-4">
+                            <!-- Ana arama satırı -->
+                            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                                <div class="search-wrapper flex-grow-1" style="max-width: 400px;">
+                                    <span class="material-symbols-outlined search-icon">search</span>
+                                    <input type="text" id="aramaInput" class="form-control search-input"
+                                        placeholder="Kitap, yazar, yayınevi, ISBN ara...">
+                                </div>
+
+                                <button class="btn btn-outline-secondary d-flex align-items-center gap-2" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#gelismisFiltreler"
+                                    id="gelismisFiltrelerBtn">
+                                    <span class="material-symbols-outlined">tune</span>
+                                    <span class="d-none d-sm-inline">Filtreler</span>
+                                    <span class="badge rounded-pill" id="aktifFiltreSayisi"
+                                        style="display: none; background: var(--primary-color); color: #000;">0</span>
+                                </button>
+
+                                <button class="btn btn-outline-danger d-flex align-items-center gap-2"
+                                    id="filtreleriTemizleBtn" onclick="filtreleriTemizle()" style="display: none;">
+                                    <span class="material-symbols-outlined">clear_all</span>
+                                    <span class="d-none d-sm-inline">Temizle</span>
+                                </button>
+                            </div>
+
+                            <!-- Gelişmiş filtre paneli (collapsible) -->
+                            <div class="collapse" id="gelismisFiltreler">
+                                <div class="card card-body border-0 rounded-3" style="background: var(--bg-light);">
+                                    <div class="row g-3">
+                                        <div class="col-6 col-md-3 col-lg-2">
+                                            <label class="form-label small fw-medium text-muted">Durum</label>
+                                            <select id="durumFiltre" class="form-select form-select-sm">
+                                                <option value="Tümü">Tüm Durumlar</option>
+                                                <option value="Rafta">Rafta</option>
+                                                <option value="Ödünç Verildi">Ödünçte</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 col-md-3 col-lg-2">
+                                            <label class="form-label small fw-medium text-muted">Kategori</label>
+                                            <select id="kategoriFiltre" class="form-select form-select-sm">
+                                                <option value="">Tüm Kategoriler</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 col-md-2 col-lg-2">
+                                            <label class="form-label small fw-medium text-muted">Min Yıl</label>
+                                            <input type="number" id="minYilFiltre" class="form-control form-control-sm"
+                                                placeholder="1900" min="1800" max="2030">
+                                        </div>
+                                        <div class="col-6 col-md-2 col-lg-2">
+                                            <label class="form-label small fw-medium text-muted">Max Yıl</label>
+                                            <input type="number" id="maxYilFiltre" class="form-control form-control-sm"
+                                                placeholder="2024" min="1800" max="2030">
+                                        </div>
+                                        <div class="col-12 col-md-2 col-lg-2">
+                                            <label class="form-label small fw-medium text-muted">Sıralama</label>
+                                            <select id="sirala" class="form-select form-select-sm">
+                                                <option value="eklenme">Son Eklenen</option>
+                                                <option value="ad-az">A → Z</option>
+                                                <option value="ad-za">Z → A</option>
+                                                <option value="yil-yeni">Yıl (Yeni)</option>
+                                                <option value="yil-eski">Yıl (Eski)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-12 col-lg-2 d-flex align-items-end">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="sadeceGecikmisler">
+                                                <label class="form-check-label small" for="sadeceGecikmisler">
+                                                    <span class="material-symbols-outlined align-middle text-danger"
+                                                        style="font-size: 16px;">warning</span>
+                                                    Gecikmişler
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Kitap Adı & Yayın</th>
+                                        <th scope="col">Yazar</th>
+                                        <th scope="col">Kategori</th>
+                                        <th scope="col">Bilgiler</th>
+                                        <th scope="col">Durum & Tarih</th>
+                                        <th scope="col">ISBN</th>
+                                        <th scope="col" class="text-end">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kitapListesiAlani">
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+                </div>
+
+                <div id="uyeler-bolumu" class="d-none">
+                    <header class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3 fw-bold mb-0">Üye Yönetimi</h1>
+                        <button class="btn btn-primary-custom d-flex align-items-center gap-2" data-bs-toggle="modal"
+                            data-bs-target="#uyeEkleModal">
+                            <span class="material-symbols-outlined">add</span>
+                            Yeni Üye Ekle
+                        </button>
+                    </header>
+
+                    <!-- Üye Tabları -->
+                    <div class="d-flex gap-2 mb-4">
+                        <button type="button" class="btn uyeler-tab-btn active" id="tabOnaylananUyeler"
+                            onclick="uyelerTabDegistir('onaylanan')">
+                            <span class="material-symbols-outlined"
+                                style="font-size: 18px; vertical-align: middle;">verified</span>
+                            Onaylanan Üyeler
+                        </button>
+                        <button type="button" class="btn uyeler-tab-btn" id="tabBekleyenUyeler"
+                            onclick="uyelerTabDegistir('bekleyen')">
+                            <span class="material-symbols-outlined"
+                                style="font-size: 18px; vertical-align: middle;">hourglass_top</span>
+                            Bekleyen Başvurular
+                            <span class="badge bg-warning text-dark ms-1" id="bekleyenSayisi"
+                                style="display: none;">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Onaylanan Üyeler Tablosu -->
+                    <main class="table-card" id="onaylananUyelerPanel">
+                        <div class="mb-4">
+                            <div class="search-wrapper w-100" style="max-width: 320px;">
+                                <span class="material-symbols-outlined search-icon">search</span>
+                                <input type="text" id="uyeAramaInput" class="form-control search-input"
+                                    placeholder="Üye adı veya telefon ara..." onkeyup="uyeleriListele()">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Ad Soyad</th>
+                                        <th scope="col">Telefon</th>
+                                        <th scope="col">E-posta</th>
+                                        <th scope="col">Kayıt Tarihi</th>
+                                        <th scope="col" class="text-end">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="uyeListesiAlani">
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+
+                    <!-- Bekleyen Başvurular Paneli -->
+                    <main class="table-card" id="bekleyenUyelerPanel" style="display: none;">
+                        <div class="alert alert-info d-flex align-items-center mb-4" role="alert">
+                            <span class="material-symbols-outlined me-2">info</span>
+                            Aşağıdaki üyeler kayıt olduktan sonra onay bekliyor.
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Ad Soyad</th>
+                                        <th scope="col">E-posta</th>
+                                        <th scope="col">Telefon</th>
+                                        <th scope="col">Başvuru Tarihi</th>
+                                        <th scope="col" class="text-end">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bekleyenUyelerListesi">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="bekleyenYok" class="text-center py-4 text-muted" style="display: none;">
+                            <span class="material-symbols-outlined"
+                                style="font-size: 48px; opacity: 0.5;">check_circle</span>
+                            <p class="mt-2 mb-0">Bekleyen başvuru yok</p>
+                        </div>
+                    </main>
+                </div>
+
+                <div id="odunc-bolumu" class="d-none">
+                    <header class="mb-4">
+                        <h1 class="h3 fw-bold mb-0">Ödünç Verme</h1>
+                        <p class="text-muted mb-0 mt-1">Üyelere kitap ödünç verin</p>
+                    </header>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                <!-- Üye Seç -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">
+                                        <span class="material-symbols-outlined align-middle me-1"
+                                            style="font-size: 18px;">person</span>
+                                        Üye Seç
+                                    </label>
+                                    <div class="position-relative">
+                                        <input type="text" class="form-control" id="uyeSecimInput"
+                                            placeholder="Üye adı ile ara..." onkeyup="uyeAra(this.value)"
+                                            onfocus="uyeInputFocus()" autocomplete="off">
+                                        <div id="uyeOnerileri" class="list-group suggestion-list shadow-sm"></div>
+                                    </div>
+                                    <div class="mt-2 small text-muted">
+                                        Seçilen: <span class="fw-medium text-body" id="ozetUyeAd">-</span>
+                                    </div>
+                                </div>
+
+                                <!-- Kitap Seç -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">
+                                        <span class="material-symbols-outlined align-middle me-1"
+                                            style="font-size: 18px;">book</span>
+                                        Kitap Seç
+                                    </label>
+                                    <div class="position-relative">
+                                        <input type="text" class="form-control" id="kitapSecimInput"
+                                            placeholder="Kitap adı ile ara..." onkeyup="kitapAra(this.value)"
+                                            onfocus="kitapInputFocus()" autocomplete="off">
+                                        <div id="kitapOnerileri" class="list-group suggestion-list shadow-sm"></div>
+                                    </div>
+                                    <div class="mt-2 small text-muted">
+                                        Seçilen: <span class="fw-medium text-body" id="ozetKitapAd">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="row align-items-end g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-medium">
+                                        <span class="material-symbols-outlined align-middle me-1"
+                                            style="font-size: 18px;">event</span>
+                                        İade Tarihi
+                                    </label>
+                                    <input type="date" class="form-control" id="yeniOduncTarih">
+                                </div>
+                                <div class="col-md-8">
+                                    <button class="btn btn-primary-custom w-100 py-2 fw-bold" onclick="oduncVerYeni()">
+                                        <span class="material-symbols-outlined align-middle me-1">check_circle</span>
+                                        Ödünç Ver
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="iade-bolumu" class="d-none">
+                    <header class="mb-4">
+                        <h1 class="h3 fw-bold mb-0">İade İşlemleri</h1>
+                        <p class="text-muted mb-0 mt-1">Ödünçteki kitapları iade edin veya süresini değiştirin</p>
+                    </header>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 d-flex flex-column gap-4">
+                            <div>
+                                <label class="form-label fw-medium">Kitap veya Üye Ara</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <span class="material-symbols-outlined text-muted">search</span>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0 bg-light" id="iadeAramaInput"
+                                        placeholder="Kitap veya üye arayın..." onkeyup="odunctekileriListele()">
+                                </div>
+                            </div>
+
+                            <div class="flex-grow-1 overflow-auto" style="max-height: 500px;">
+                                <div class="d-flex flex-column gap-3" id="oduncdekiKitaplarListesi">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hareketler-bolumu" class="d-none">
+                    <header class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3 fw-bold mb-0">İşlem Geçmişi</h1>
+                    </header>
+
+                    <ul class="nav nav-pills mb-3 gap-1" id="hareketlerTabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" onclick="hareketleriFiltrele('odunc')">
+                                <span class="material-symbols-outlined align-middle me-1">swap_horiz</span>
+                                Ödünç/İade
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" onclick="hareketleriFiltrele('kitap')">
+                                <span class="material-symbols-outlined align-middle me-1">book</span>
+                                Kitaplar
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" onclick="hareketleriFiltrele('uye')">
+                                <span class="material-symbols-outlined align-middle me-1">person</span>
+                                Üyeler
+                            </button>
+                        </li>
+                    </ul>
+
+                    <main class="table-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light" id="hareketlerTableHead">
+                                    <tr>
+                                        <th scope="col">İşlem</th>
+                                        <th scope="col">Kitap</th>
+                                        <th scope="col">Üye</th>
+                                        <th scope="col">Tarih</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hareketListesiAlani">
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+                </div>
+
+                <div id="kategoriler-bolumu" class="d-none">
+                    <header class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="h3 fw-bold mb-0">Kategori Yönetimi</h1>
+                        <button class="btn btn-primary-custom d-flex align-items-center gap-2" data-bs-toggle="modal"
+                            data-bs-target="#kategoriEkleModal">
+                            <span class="material-symbols-outlined">add</span>
+                            Yeni Kategori Ekle
+                        </button>
+                    </header>
+
+                    <main class="table-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Kategori Adı</th>
+                                        <th scope="col">Açıklama</th>
+                                        <th scope="col">Kitap Sayısı</th>
+                                        <th scope="col" class="text-end">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kategoriListesiAlani">
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+                </div>
+
+                <!-- Kitap Talepleri Bölümü -->
+                <div id="talepler-bolumu" class="d-none">
+                    <header class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h1 class="h3 fw-bold mb-0">Kitap Talepleri</h1>
+                            <p class="text-muted mb-0 mt-1">Üyelerin kitap taleplerini yönetin</p>
+                        </div>
+                    </header>
+
+                    <ul class="nav nav-tabs mb-3">
+                        <li class="nav-item">
+                            <button class="nav-link active" id="tabBekleyenTalepler"
+                                onclick="taleplerTabDegistir('beklemede')">
+                                Bekleyen Talepler <span class="badge bg-warning text-dark"
+                                    id="bekleyenTalepSayisi">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="tabOnaylananTalepler"
+                                onclick="taleplerTabDegistir('onaylandi')">
+                                Onaylanan
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="tabReddedilenTalepler"
+                                onclick="taleplerTabDegistir('reddedildi')">
+                                Reddedilen
+                            </button>
+                        </li>
+                    </ul>
+
+                    <main class="table-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Kitap</th>
+                                        <th scope="col">Talep Eden</th>
+                                        <th scope="col">Talep Tarihi</th>
+                                        <th scope="col">İstenen Süre</th>
+                                        <th scope="col">Kitap Durumu</th>
+                                        <th scope="col">Talep Durumu</th>
+                                        <th scope="col" class="text-end">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="taleplerListesiAlani">
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+                </div>
+
+                <!-- Uzatma Talepleri Bölümü -->
+                <div id="uzatmalar-bolumu" class="d-none">
+                    <header class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h1 class="h3 fw-bold mb-0">Süre Uzatma Talepleri</h1>
+                            <p class="text-muted mb-0 mt-1">Üyelerin süre uzatma taleplerini yönetin</p>
+                        </div>
+                    </header>
+
+                    <ul class="nav nav-tabs mb-3">
+                        <li class="nav-item">
+                            <button class="nav-link active" id="tabBekleyenUzatma"
+                                onclick="uzatmalarTabDegistir('beklemede')">
+                                Bekleyen <span class="badge bg-warning text-dark" id="bekleyenUzatmaSayisi">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="tabOnaylananUzatma"
+                                onclick="uzatmalarTabDegistir('onaylandi')">
+                                Onaylanan
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" id="tabReddedilenUzatma"
+                                onclick="uzatmalarTabDegistir('reddedildi')">
+                                Reddedilen
+                            </button>
+                        </li>
+                    </ul>
+
+                    <main class="table-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">Kitap</th>
+                                        <th scope="col">Talep Eden</th>
+                                        <th scope="col">Mevcut İade</th>
+                                        <th scope="col">İstenen Ek Süre</th>
+                                        <th scope="col">Talep Tarihi</th>
+                                        <th scope="col">Durum</th>
+                                        <th scope="col" class="text-end">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="uzatmalarListesiAlani">
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+                </div>
+
+
+                <div id="secenekler-bolumu" class="d-none">
+                    <header class="mb-4">
+                        <h1 class="h3 fw-bold mb-0">Seçenekler</h1>
+                        <p class="text-muted mb-0 mt-1">Uygulama görünüm ayarlarını buradan yapılandırabilirsiniz.</p>
+                    </header>
+
+                    <main class="table-card p-4">
+                        <h5 class="fw-bold mb-3">
+                            <span class="material-symbols-outlined me-2" style="vertical-align: middle;">palette</span>
+                            Tema Seçimi
+                        </h5>
+                        <p class="text-muted small mb-4">Uygulama temasını seçin. Tercihiniz otomatik olarak
+                            kaydedilecektir.</p>
+
+                        <div class="row g-3" id="temaSecimKartlari">
+                            <!-- Light Theme -->
+                            <div class="col-md-6 col-lg-3">
+                                <div class="theme-card" data-theme-value="light" onclick="temaSecimDegistir('light')">
+                                    <div class="theme-preview light-preview">
+                                        <div class="preview-sidebar"></div>
+                                        <div class="preview-content">
+                                            <div class="preview-line"></div>
+                                            <div class="preview-line short"></div>
+                                        </div>
+                                    </div>
+                                    <div class="theme-info">
+                                        <span class="material-symbols-outlined">light_mode</span>
+                                        <span class="theme-name">Açık Tema</span>
+                                        <span class="theme-check material-symbols-outlined">check_circle</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dark Theme -->
+                            <div class="col-md-6 col-lg-3">
+                                <div class="theme-card" data-theme-value="dark" onclick="temaSecimDegistir('dark')">
+                                    <div class="theme-preview dark-preview">
+                                        <div class="preview-sidebar"></div>
+                                        <div class="preview-content">
+                                            <div class="preview-line"></div>
+                                            <div class="preview-line short"></div>
+                                        </div>
+                                    </div>
+                                    <div class="theme-info">
+                                        <span class="material-symbols-outlined">dark_mode</span>
+                                        <span class="theme-name">Koyu Tema</span>
+                                        <span class="theme-check material-symbols-outlined">check_circle</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AMOLED Theme -->
+                            <div class="col-md-6 col-lg-3">
+                                <div class="theme-card" data-theme-value="amoled" onclick="temaSecimDegistir('amoled')">
+                                    <div class="theme-preview amoled-preview">
+                                        <div class="preview-sidebar"></div>
+                                        <div class="preview-content">
+                                            <div class="preview-line"></div>
+                                            <div class="preview-line short"></div>
+                                        </div>
+                                    </div>
+                                    <div class="theme-info">
+                                        <span class="material-symbols-outlined">contrast</span>
+                                        <span class="theme-name">AMOLED</span>
+                                        <span class="theme-check material-symbols-outlined">check_circle</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Midnight Blue Theme -->
+                            <div class="col-md-6 col-lg-3">
+                                <div class="theme-card" data-theme-value="midnight"
+                                    onclick="temaSecimDegistir('midnight')">
+                                    <div class="theme-preview midnight-preview">
+                                        <div class="preview-sidebar"></div>
+                                        <div class="preview-content">
+                                            <div class="preview-line"></div>
+                                            <div class="preview-line short"></div>
+                                        </div>
+                                    </div>
+                                    <div class="theme-info">
+                                        <span class="material-symbols-outlined">nightlight</span>
+                                        <span class="theme-name">Gece Mavisi</span>
+                                        <span class="theme-check material-symbols-outlined">check_circle</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                    <!-- Accent Rengi Seçimi -->
+                    <main class="table-card p-4 mt-4">
+                        <h5 class="fw-bold mb-3">
+                            <span class="material-symbols-outlined me-2" style="vertical-align: middle;">colorize</span>
+                            Accent Rengi
+                        </h5>
+                        <p class="text-muted small mb-4">Uygulama ana rengini seçin. Bu renk butonlar, badge'ler ve
+                            vurgularda kullanılır.</p>
+
+                        <div class="row g-3" id="accentRenkKartlari">
+                            <div class="col-4 col-md-2">
+                                <div class="accent-card active" data-accent="green"
+                                    onclick="accentRenkDegistir('green')" title="Yeşil">
+                                    <div class="accent-preview" style="background: #13ec37;"></div>
+                                    <span class="accent-check material-symbols-outlined">check</span>
+                                </div>
+                            </div>
+                            <div class="col-4 col-md-2">
+                                <div class="accent-card" data-accent="blue" onclick="accentRenkDegistir('blue')"
+                                    title="Mavi">
+                                    <div class="accent-preview" style="background: #3b82f6;"></div>
+                                    <span class="accent-check material-symbols-outlined">check</span>
+                                </div>
+                            </div>
+                            <div class="col-4 col-md-2">
+                                <div class="accent-card" data-accent="purple" onclick="accentRenkDegistir('purple')"
+                                    title="Mor">
+                                    <div class="accent-preview" style="background: #8b5cf6;"></div>
+                                    <span class="accent-check material-symbols-outlined">check</span>
+                                </div>
+                            </div>
+                            <div class="col-4 col-md-2">
+                                <div class="accent-card" data-accent="orange" onclick="accentRenkDegistir('orange')"
+                                    title="Turuncu">
+                                    <div class="accent-preview" style="background: #f97316;"></div>
+                                    <span class="accent-check material-symbols-outlined">check</span>
+                                </div>
+                            </div>
+                            <div class="col-4 col-md-2">
+                                <div class="accent-card" data-accent="pink" onclick="accentRenkDegistir('pink')"
+                                    title="Pembe">
+                                    <div class="accent-preview" style="background: #ec4899;"></div>
+                                    <span class="accent-check material-symbols-outlined">check</span>
+                                </div>
+                            </div>
+                            <div class="col-4 col-md-2">
+                                <div class="accent-card" data-accent="cyan" onclick="accentRenkDegistir('cyan')"
+                                    title="Cyan">
+                                    <div class="accent-preview" style="background: #06b6d4;"></div>
+                                    <span class="accent-check material-symbols-outlined">check</span>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+
+            </div>
+
+            <%- include('../partials/modals') %>
+                <%- include('../partials/scripts') %>
+</body>
+
+</html>

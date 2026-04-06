@@ -1,0 +1,474 @@
+<!-- kitap ekleme -->
+<div class="modal fade" id="ekleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Yeni Kitap Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <form id="kitapEklemeFormu">
+                    <div class="mb-3">
+                        <label class="form-label">Kitap Adı</label>
+                        <input type="text" class="form-control" id="kitapAdi" placeholder="Kitap Adı">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Yazar Adı</label>
+                        <input type="text" class="form-control" id="yazarAdi" placeholder="Yazar Adı">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Yayın Evi</label>
+                            <input type="text" class="form-control" id="yayinEvi" placeholder="Yayın Evi">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Kategori</label>
+                            <select class="form-select" id="kategoriSecim">
+                                <option value="">Kategori Seçin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Basım Yılı</label>
+                            <input type="number" class="form-control" id="basimYili" placeholder="2023"
+                                oninput="if(this.value.length > 4) this.value = this.value.slice(0, 4);">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sayfa Sayısı</label>
+                            <input type="number" class="form-control" id="sayfaSayisi" placeholder="Sayfa"
+                                oninput="if(this.value.length > 5) this.value = this.value.slice(0, 5);">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ISBN</label>
+                        <input type="text" class="form-control" id="isbn" placeholder="ISBN (13 haneli)" maxlength="13">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary-custom" onclick="yeniKitapEkle()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- kitap düzenleme -->
+<div class="modal fade" id="duzenleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Kitap Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editIndex">
+                <div class="mb-3">
+                    <label class="form-label">Kitap Adı</label>
+                    <input type="text" class="form-control" id="editKitapAdi">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Yazar Adı</label>
+                    <input type="text" class="form-control" id="editYazarAdi">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Yayın Evi</label>
+                        <input type="text" class="form-control" id="editYayinEvi">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Kategori</label>
+                        <select class="form-select" id="editKategoriSecim">
+                            <option value="">Kategori Seçin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Basım Yılı</label>
+                        <input type="number" class="form-control" id="editBasimYili"
+                            oninput="if(this.value.length > 4) this.value = this.value.slice(0, 4);">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Sayfa Sayısı</label>
+                        <input type="number" class="form-control" id="editSayfaSayisi"
+                            oninput="if(this.value.length > 5) this.value = this.value.slice(0, 5);">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">ISBN</label>
+                    <input type="text" class="form-control" id="editIsbn" placeholder="ISBN (13 haneli)" maxlength="13">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary-custom" onclick="bilgileriKaydet()">Değişiklikleri
+                    Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- üye ekleme -->
+<div class="modal fade" id="uyeEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Yeni Üye Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <form id="uyeEklemeFormu">
+                    <div class="mb-3">
+                        <label class="form-label">Ad Soyad</label>
+                        <input type="text" class="form-control" id="uyeAdSoyad" placeholder="Ad Soyad">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Telefon</label>
+                        <input type="tel" class="form-control" id="uyeTelefon" placeholder="555 123 45 67">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-posta</label>
+                        <input type="email" class="form-control" id="uyeEposta" placeholder="ornek@email.com">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary-custom" onclick="yeniUyeEkle()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- üye düzenleme -->
+<div class="modal fade" id="uyeDuzenleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Üye Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editUyeId">
+                <div class="mb-3">
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" class="form-control" id="editUyeAdSoyad">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Telefon</label>
+                    <input type="tel" class="form-control" id="editUyeTelefon">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">E-posta</label>
+                    <input type="email" class="form-control" id="editUyeEposta">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary-custom" onclick="uyeBilgileriniKaydet()">Değişiklikleri
+                    Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- kategori ekleme -->
+<div class="modal fade" id="kategoriEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Yeni Kategori Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <form id="kategoriEklemeFormu">
+                    <div class="mb-3">
+                        <label class="form-label">Kategori Adı</label>
+                        <input type="text" class="form-control" id="kategoriAdi" placeholder="Örn: Roman, Bilim Kurgu">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Açıklama (Opsiyonel)</label>
+                        <textarea class="form-control" id="kategoriAciklama" rows="3"
+                            placeholder="Kategori hakkında kısa bir açıklama..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary-custom" onclick="yeniKategoriEkle()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- kategori düzenleme -->
+<div class="modal fade" id="kategoriDuzenleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Kategori Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editKategoriId">
+                <div class="mb-3">
+                    <label class="form-label">Kategori Adı</label>
+                    <input type="text" class="form-control" id="editKategoriAdi">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Açıklama (Opsiyonel)</label>
+                    <textarea class="form-control" id="editKategoriAciklama" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary-custom"
+                    onclick="kategoriBilgileriniKaydet()">Değişiklikleri
+                    Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- toast bildirimi -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+<!-- özel onay -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 380px;">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <div class="confirm-icon mb-3">
+                    <span class="material-symbols-outlined" id="confirmIcon"
+                        style="font-size: 48px; color: var(--primary-color);"></span>
+                </div>
+                <h5 class="fw-bold mb-2" id="confirmTitle">Onay</h5>
+                <p class="text-muted mb-4" id="confirmMessage">Bu işlemi yapmak istediğinize emin misiniz?</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary-custom px-4" id="confirmOkBtn">Tamam</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- profil düzenleme -->
+<div class="modal fade" id="profilModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <span class="material-symbols-outlined align-middle me-2"
+                        style="color: var(--primary-color);">account_circle</span>
+                    Profil Ayarları
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Profil Bilgileri -->
+                <div class="text-center mb-4">
+                    <div class="mx-auto mb-3"
+                        style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--primary-hover)); display: flex; align-items: center; justify-content: center;">
+                        <span class="material-symbols-outlined" style="color: #000; font-size: 40px;">person</span>
+                    </div>
+                    <h6 class="fw-bold mb-1" id="profilAdSoyad">-</h6>
+                    <span class="badge"
+                        style="background: var(--primary-light); color: var(--primary-color);">Admin</span>
+                </div>
+
+                <hr class="my-3">
+
+                <!-- Bilgi Düzenleme Formu -->
+                <form id="profilDuzenleFormu">
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Ad Soyad</label>
+                        <input type="text" class="form-control" id="profilAdSoyadInput" placeholder="Ad Soyad">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">E-posta</label>
+                        <input type="email" class="form-control" id="profilEmailInput" placeholder="ornek@email.com">
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium d-flex align-items-center gap-2">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">lock</span>
+                            Şifre Değiştir
+                        </label>
+                        <input type="password" class="form-control mb-2" id="profilMevcutSifre"
+                            placeholder="Mevcut Şifre">
+                        <input type="password" class="form-control mb-2" id="profilYeniSifre" placeholder="Yeni Şifre">
+                        <input type="password" class="form-control" id="profilYeniSifreTekrar"
+                            placeholder="Yeni Şifre (Tekrar)">
+                        <div class="form-text small text-muted">Şifre değiştirmek istemiyorsanız bu alanları boş
+                            bırakın.</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary-custom" onclick="profilBilgileriniKaydet()">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">save</span>
+                    Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Uzatma Onay Modal -->
+<div class="modal fade" id="uzatmaOnayModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <span class="material-symbols-outlined me-2"
+                        style="vertical-align: middle; color: var(--success-color);">check_circle</span>
+                    Uzatma Onayı
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="uzatmaOnayId">
+
+                <div class="d-flex align-items-center gap-3 mb-4 p-3"
+                    style="background: var(--bg-secondary); border-radius: 12px;">
+                    <div class="d-flex align-items-center justify-content-center"
+                        style="width: 50px; height: 70px; background: var(--primary-light); border-radius: 8px;">
+                        <span class="material-symbols-outlined"
+                            style="color: var(--primary-color); font-size: 28px;">book</span>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1" id="uzatmaOnayKitapAdi">-</h6>
+                        <small class="text-muted" id="uzatmaOnayUyeAdi">-</small>
+                    </div>
+                </div>
+
+                <div class="alert alert-success d-flex align-items-center gap-2" role="alert">
+                    <span class="material-symbols-outlined">schedule</span>
+                    <div>
+                        İade tarihi <strong id="uzatmaOnayEkGun">0</strong> gün uzatılacak.
+                    </div>
+                </div>
+
+                <p class="text-muted mb-0">Bu uzatma talebini onaylamak istediğinize emin misiniz?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-success" onclick="uzatmayiOnaylaExecute()">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">check</span>
+                    Onayla
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Uzatma Red Modal -->
+<div class="modal fade" id="uzatmaRedModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <span class="material-symbols-outlined me-2"
+                        style="vertical-align: middle; color: var(--danger-color);">schedule</span>
+                    Uzatma Talebi Değerlendir
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="uzatmaRedId">
+
+                <div class="d-flex align-items-center gap-3 mb-4 p-3"
+                    style="background: var(--bg-secondary); border-radius: 12px;">
+                    <div class="d-flex align-items-center justify-content-center"
+                        style="width: 50px; height: 70px; background: var(--primary-light); border-radius: 8px;">
+                        <span class="material-symbols-outlined"
+                            style="color: var(--primary-color); font-size: 28px;">book</span>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1" id="uzatmaRedKitapAdi">-</h6>
+                        <small class="text-muted">İstenen: <span id="uzatmaRedIstenen">0</span> gün</small>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">edit_calendar</span>
+                        Farklı Süre ile Onayla (Opsiyonel)
+                    </label>
+                    <div class="d-flex align-items-center gap-3">
+                        <input type="range" class="form-range flex-grow-1" id="uzatmaRedGunSlider" min="1" max="7"
+                            value="3" oninput="document.getElementById('uzatmaRedGunBadge').textContent = this.value">
+                        <div class="text-center" style="min-width: 60px;">
+                            <span class="badge fs-5 px-3 py-2" id="uzatmaRedGunBadge"
+                                style="background: var(--primary-color); color: #000;">3</span>
+                            <div class="small text-muted mt-1">gün</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-danger" onclick="uzatmayiReddetExecute()">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">close</span>
+                    Reddet
+                </button>
+                <div>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-success" onclick="uzatmayiFarkliSureIleOnayla()">
+                        <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">check</span>
+                        Farklı Süre ile Onayla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tarih Değiştir Modal -->
+<div class="modal fade" id="tarihDegistirModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <span class="material-symbols-outlined me-2"
+                        style="vertical-align: middle; color: var(--primary-color);">edit_calendar</span>
+                    İade Tarihini Değiştir
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="tarihDegistirKitapId">
+
+                <div class="d-flex align-items-center gap-3 mb-4 p-3"
+                    style="background: var(--bg-secondary); border-radius: 12px;">
+                    <div class="d-flex align-items-center justify-content-center"
+                        style="width: 50px; height: 70px; background: var(--primary-light); border-radius: 8px;">
+                        <span class="material-symbols-outlined"
+                            style="color: var(--primary-color); font-size: 28px;">book</span>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1" id="tarihDegistirKitapAdi">-</h6>
+                        <small class="text-muted">Mevcut Tarih: <span id="tarihDegistirMevcutTarih">-</span></small>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Yeni İade Tarihi</label>
+                    <input type="date" class="form-control" id="tarihDegistirYeniTarih">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary-custom" onclick="tarihDegistirKaydet()">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">save</span>
+                    Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <%- include('../partials/head') %>
+</head>
+
+<body>
+    <div class="d-flex">
+        <!-- Üye Sidebar -->
+        <aside class="sidebar d-flex flex-column flex-shrink-0 p-3 d-none d-md-flex">
+            <div class="sidebar-header d-flex align-items-center mb-3 px-2">
+                <div class="sidebar-brand d-flex align-items-center text-decoration-none flex-grow-1">
+                    <div class="text-success me-2" style="color: var(--primary-color) !important;">
+                        <svg fill="none" height="22" viewBox="0 0 48 48" width="22" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 6H42L36 24L42 42H6L12 24L6 6Z" fill="currentColor"></path>
+                        </svg>
+                    </div>
+                    <span class="fw-bold" style="color: var(--text-primary); font-size: 1.1rem;">Kütüphane</span>
+                </div>
+                <div class="sidebar-actions d-flex align-items-center gap-2 ms-3">
+                    <button class="btn-theme-toggle" onclick="toggleDarkModeUye()" title="Tema Değiştir"
+                        id="themeToggleBtnUye">
+                        <span class="material-symbols-outlined" style="font-size: 18px;"
+                            id="themeIconUye">dark_mode</span>
+                    </button>
+                    <button class="btn-theme-toggle" onclick="portalCikis()" title="Çıkış Yap">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">logout</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Üye Bilgileri -->
+            <div class="d-flex align-items-center justify-content-between px-2 mb-2">
+                <div>
+                    <div class="fw-medium" id="sidebarUserName" style="color: var(--text-primary);">Üye</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">Üye</div>
+                </div>
+                <button class="btn-theme-toggle d-flex align-items-center gap-1" data-bs-toggle="modal"
+                    data-bs-target="#uyeProfilModal" title="Profil">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">account_circle</span>
+                    <span style="font-size: 0.85rem;">Profil</span>
+                </button>
+            </div>
+
+            <hr class="my-1" style="border-color: var(--border-color);">
+
+            <nav class="nav flex-column gap-1">
+                <a href="#" class="nav-link active" id="nav-kitaplar" onclick="portalBolumDegistir('kitaplar')">
+                    <span class="material-symbols-outlined">book</span>
+                    Kitaplar
+                </a>
+                <a href="#" class="nav-link" id="nav-oduncaldiklarim" onclick="portalBolumDegistir('oduncaldiklarim')">
+                    <span class="material-symbols-outlined">library_books</span>
+                    Ödünç Aldıklarım
+                </a>
+                <a href="#" class="nav-link" id="nav-taleplerim" onclick="portalBolumDegistir('taleplerim')">
+                    <span class="material-symbols-outlined">pending_actions</span>
+                    Taleplerim
+                </a>
+                <hr class="my-2" style="border-color: var(--border-color);">
+                <a href="#" class="nav-link" id="nav-secenekler" onclick="portalBolumDegistir('secenekler')">
+                    <span class="material-symbols-outlined">settings</span>
+                    Seçenekler
+                </a>
+            </nav>
+        </aside>
+
+        <div class="main-content d-flex flex-column h-100">
+
+            <!-- Kitaplar Bölümü -->
+            <div id="kitaplar-bolumu">
+                <header class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h3 fw-bold mb-0">Kitaplar</h1>
+                </header>
+
+                <main class="table-card">
+                    <div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
+                        <div class="search-wrapper" style="min-width: 280px;">
+                            <span class="material-symbols-outlined search-icon">search</span>
+                            <input type="text" id="portalKitapArama" class="form-control search-input"
+                                placeholder="Kitap veya yazar ara..." onkeyup="portalKitaplariFiltrele()">
+                        </div>
+                        <select class="form-select filter-select" id="portalKategoriFiltre"
+                            onchange="portalKitaplariFiltrele()">
+                            <option value="">Tüm Kategoriler</option>
+                        </select>
+                        <select class="form-select filter-select" id="portalDurumFiltre"
+                            onchange="portalKitaplariFiltrele()">
+                            <option value="">Tüm Durumlar</option>
+                            <option value="Mevcut">Sadece Mevcut</option>
+                            <option value="Ödünçte">Sadece Ödünçte</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Kitap Adı & Yayın</th>
+                                    <th scope="col">Yazar</th>
+                                    <th scope="col">Kategori</th>
+                                    <th scope="col">Durum</th>
+                                    <th scope="col" class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portalKitapListesi">
+                            </tbody>
+                        </table>
+                    </div>
+                </main>
+            </div>
+
+            <!-- Taleplerim Bölümü -->
+            <div id="taleplerim-bolumu" class="d-none">
+                <header class="mb-4">
+                    <h1 class="h3 fw-bold mb-0">Taleplerim</h1>
+                    <p class="text-muted mb-0 mt-1">Kitap taleplerinizin durumunu takip edin</p>
+                </header>
+
+                <main class="table-card">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Kitap</th>
+                                    <th scope="col">Yazar</th>
+                                    <th scope="col">Talep Tarihi</th>
+                                    <th scope="col">Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="taleplerListesi">
+                            </tbody>
+                        </table>
+                    </div>
+                </main>
+            </div>
+
+            <!-- Ödünç Aldıklarım Bölümü -->
+            <div id="oduncaldiklarim-bolumu" class="d-none">
+                <header class="mb-4">
+                    <h1 class="h3 fw-bold mb-0">Ödünç Aldıklarım</h1>
+                    <p class="text-muted mb-0 mt-1">Ödünç aldığınız kitaplar ve iade tarihleri</p>
+                </header>
+
+                <main class="table-card">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Kitap</th>
+                                    <th scope="col">Alış Tarihi</th>
+                                    <th scope="col">İade Tarihi</th>
+                                    <th scope="col">Kalan Süre</th>
+                                    <th scope="col" class="text-end">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="oduncAldiklarimListesi">
+                            </tbody>
+                        </table>
+                    </div>
+                </main>
+            </div>
+
+            <!-- Seçenekler Bölümü -->
+            <div id="secenekler-bolumu" class="d-none">
+                <header class="mb-4">
+                    <h1 class="h3 fw-bold mb-0">Seçenekler</h1>
+                    <p class="text-muted mb-0 mt-1">Uygulama görünüm ayarlarını buradan yapılandırabilirsiniz.</p>
+                </header>
+
+                <main class="table-card p-4">
+                    <h5 class="fw-bold mb-3">
+                        <span class="material-symbols-outlined me-2" style="vertical-align: middle;">palette</span>
+                        Tema Seçimi
+                    </h5>
+                    <p class="text-muted small mb-4">Uygulama temasını seçin. Tercihiniz otomatik olarak
+                        kaydedilecektir.</p>
+
+                    <div class="row g-3" id="temaSecimKartlari">
+                        <!-- Light Theme -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="theme-card" data-theme-value="light" onclick="temaSecimDegistirUye('light')">
+                                <div class="theme-preview light-preview">
+                                    <div class="preview-sidebar"></div>
+                                    <div class="preview-content">
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line short"></div>
+                                    </div>
+                                </div>
+                                <div class="theme-info">
+                                    <span class="material-symbols-outlined">light_mode</span>
+                                    <span class="theme-name">Açık Tema</span>
+                                    <span class="theme-check material-symbols-outlined">check_circle</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dark Theme -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="theme-card" data-theme-value="dark" onclick="temaSecimDegistirUye('dark')">
+                                <div class="theme-preview dark-preview">
+                                    <div class="preview-sidebar"></div>
+                                    <div class="preview-content">
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line short"></div>
+                                    </div>
+                                </div>
+                                <div class="theme-info">
+                                    <span class="material-symbols-outlined">dark_mode</span>
+                                    <span class="theme-name">Koyu Tema</span>
+                                    <span class="theme-check material-symbols-outlined">check_circle</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AMOLED Theme -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="theme-card" data-theme-value="amoled" onclick="temaSecimDegistirUye('amoled')">
+                                <div class="theme-preview amoled-preview">
+                                    <div class="preview-sidebar"></div>
+                                    <div class="preview-content">
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line short"></div>
+                                    </div>
+                                </div>
+                                <div class="theme-info">
+                                    <span class="material-symbols-outlined">contrast</span>
+                                    <span class="theme-name">AMOLED</span>
+                                    <span class="theme-check material-symbols-outlined">check_circle</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Midnight Blue Theme -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="theme-card" data-theme-value="midnight"
+                                onclick="temaSecimDegistirUye('midnight')">
+                                <div class="theme-preview midnight-preview">
+                                    <div class="preview-sidebar"></div>
+                                    <div class="preview-content">
+                                        <div class="preview-line"></div>
+                                        <div class="preview-line short"></div>
+                                    </div>
+                                </div>
+                                <div class="theme-info">
+                                    <span class="material-symbols-outlined">nightlight</span>
+                                    <span class="theme-name">Gece Mavisi</span>
+                                    <span class="theme-check material-symbols-outlined">check_circle</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Accent Rengi Seçimi -->
+                <main class="table-card p-4 mt-4">
+                    <h5 class="fw-bold mb-3">
+                        <span class="material-symbols-outlined me-2" style="vertical-align: middle;">colorize</span>
+                        Accent Rengi
+                    </h5>
+                    <p class="text-muted small mb-4">Uygulama ana rengini seçin. Bu renk butonlar, badge'ler ve
+                        vurgularda kullanılır.</p>
+
+                    <div class="row g-3" id="accentRenkKartlari">
+                        <div class="col-4 col-md-2">
+                            <div class="accent-card active" data-accent="green" onclick="accentRenkDegistirUye('green')"
+                                title="Yeşil">
+                                <div class="accent-preview" style="background: #13ec37;"></div>
+                                <span class="accent-check material-symbols-outlined">check</span>
+                            </div>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <div class="accent-card" data-accent="blue" onclick="accentRenkDegistirUye('blue')"
+                                title="Mavi">
+                                <div class="accent-preview" style="background: #3b82f6;"></div>
+                                <span class="accent-check material-symbols-outlined">check</span>
+                            </div>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <div class="accent-card" data-accent="purple" onclick="accentRenkDegistirUye('purple')"
+                                title="Mor">
+                                <div class="accent-preview" style="background: #8b5cf6;"></div>
+                                <span class="accent-check material-symbols-outlined">check</span>
+                            </div>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <div class="accent-card" data-accent="orange" onclick="accentRenkDegistirUye('orange')"
+                                title="Turuncu">
+                                <div class="accent-preview" style="background: #f97316;"></div>
+                                <span class="accent-check material-symbols-outlined">check</span>
+                            </div>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <div class="accent-card" data-accent="pink" onclick="accentRenkDegistirUye('pink')"
+                                title="Pembe">
+                                <div class="accent-preview" style="background: #ec4899;"></div>
+                                <span class="accent-check material-symbols-outlined">check</span>
+                            </div>
+                        </div>
+                        <div class="col-4 col-md-2">
+                            <div class="accent-card" data-accent="cyan" onclick="accentRenkDegistirUye('cyan')"
+                                title="Cyan">
+                                <div class="accent-preview" style="background: #06b6d4;"></div>
+                                <span class="accent-check material-symbols-outlined">check</span>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+        </div>
+    </div>
+    <!-- Üye Profil Modal -->
+    <div class="modal fade" id="uyeProfilModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <span class="material-symbols-outlined me-2"
+                            style="vertical-align: middle; color: var(--primary-color);">account_circle</span>
+                        Profil Ayarları
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Profil Bilgileri -->
+                    <div class="text-center mb-4">
+                        <div class="mx-auto mb-3"
+                            style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--primary-hover)); display: flex; align-items: center; justify-content: center;">
+                            <span class="material-symbols-outlined" style="color: #000; font-size: 40px;">person</span>
+                        </div>
+                        <h6 class="fw-bold mb-1" id="modalProfilBaslik">-</h6>
+                        <span class="badge"
+                            style="background: var(--primary-light); color: var(--primary-color);">Üye</span>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <!-- Bilgi Görüntüleme -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Kullanıcı Adı</label>
+                        <input type="text" class="form-control" id="modalProfilKullaniciAdi" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">E-posta</label>
+                        <input type="email" class="form-control" id="modalProfilEmail" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium">Telefon</label>
+                        <input type="text" class="form-control" id="modalProfilTelefon" readonly>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <!-- Şifre Değiştirme -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-medium d-flex align-items-center gap-2">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">lock</span>
+                            Şifre Değiştir
+                        </label>
+                        <input type="password" class="form-control mb-2" id="uyeMevcutSifre" placeholder="Mevcut Şifre">
+                        <input type="password" class="form-control mb-2" id="uyeYeniSifre" placeholder="Yeni Şifre">
+                        <input type="password" class="form-control" id="uyeYeniSifreTekrar"
+                            placeholder="Yeni Şifre (Tekrar)">
+                        <div class="form-text small text-muted">Şifre değiştirmek istemiyorsanız bu alanları boş
+                            bırakın.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="uyeSifreDegistir()">
+                        <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">save</span>
+                        Kaydet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kitap Talep Modal -->
+    <div class="modal fade" id="kitapTalepModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <span class="material-symbols-outlined me-2"
+                            style="vertical-align: middle; color: var(--primary-color);">send</span>
+                        Kitap Talep Et
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="talepKitapId">
+
+                    <!-- Kitap Bilgisi -->
+                    <div class="d-flex align-items-center gap-3 mb-4 p-3"
+                        style="background: var(--bg-secondary); border-radius: 12px;">
+                        <div class="d-flex align-items-center justify-content-center"
+                            style="width: 50px; height: 70px; background: var(--primary-light); border-radius: 8px;">
+                            <span class="material-symbols-outlined"
+                                style="color: var(--primary-color); font-size: 28px;">book</span>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1" id="talepKitapAdi">-</h6>
+                            <small class="text-muted" id="talepKitapYazar">-</small>
+                        </div>
+                    </div>
+
+                    <!-- Gün Seçimi -->
+                    <div class="mb-3">
+                        <label class="form-label fw-medium d-flex align-items-center gap-2">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">calendar_month</span>
+                            Kaç Gün Süreyle İstiyorsunuz?
+                        </label>
+                        <div class="d-flex align-items-center gap-3">
+                            <input type="range" class="form-range flex-grow-1" id="talepGunSlider" min="2" max="15"
+                                value="7" oninput="talepGunGuncelle(this.value)">
+                            <div class="text-center" style="min-width: 60px;">
+                                <span class="badge fs-5 px-3 py-2" id="talepGunBadge"
+                                    style="background: var(--primary-color); color: #000;">7</span>
+                                <div class="small text-muted mt-1">gün</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mt-1">
+                            <span>Min: 2 gün</span>
+                            <span>Max: 15 gün</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="kitapTalepGonder()">
+                        <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">send</span>
+                        Talep Gönder
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Süre Uzatma Modal -->
+    <div class="modal fade" id="uzatmaModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <span class="material-symbols-outlined me-2"
+                            style="vertical-align: middle; color: var(--primary-color);">schedule</span>
+                        Süre Uzatma Talebi
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="uzatmaKitapId">
+
+                    <div class="d-flex align-items-center gap-3 mb-4 p-3"
+                        style="background: var(--bg-secondary); border-radius: 12px;">
+                        <div class="d-flex align-items-center justify-content-center"
+                            style="width: 50px; height: 70px; background: var(--primary-light); border-radius: 8px;">
+                            <span class="material-symbols-outlined"
+                                style="color: var(--primary-color); font-size: 28px;">book</span>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1" id="uzatmaKitapAdi">-</h6>
+                            <small class="text-muted">Mevcut İade: <span id="uzatmaMevcutTarih">-</span></small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium d-flex align-items-center gap-2">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                            Kaç Gün Uzatmak İstiyorsunuz?
+                        </label>
+                        <div class="d-flex align-items-center gap-3">
+                            <input type="range" class="form-range flex-grow-1" id="uzatmaGunSlider" min="1" max="7"
+                                value="3" oninput="uzatmaGunGuncelle(this.value)">
+                            <div class="text-center" style="min-width: 60px;">
+                                <span class="badge fs-5 px-3 py-2" id="uzatmaGunBadge"
+                                    style="background: var(--primary-color); color: #000;">3</span>
+                                <div class="small text-muted mt-1">gün</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mt-1">
+                            <span>Min: 1 gün</span>
+                            <span>Max: 7 gün</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="uzatmaTalebiGonder()">
+                        <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">send</span>
+                        Talep Gönder
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast align-items-center border-0" role="alert" aria-live="assertive"
+            aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastMessage"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let uyeToken = localStorage.getItem('uyeToken');
+        let uyeBilgileri = JSON.parse(localStorage.getItem('uyeBilgileri') || '{}');
+        let tumKitaplar = [];
+        let kategoriler = [];
+
+        // Tema yönetimi
+        function temaUygula() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            temaKartlariniGuncelle(savedTheme);
+            updateThemeIconUye();
+        }
+
+        // Sidebar tema toggle butonu
+        function toggleDarkModeUye() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme') || 'light';
+            const isDarkTheme = currentTheme !== 'light';
+
+            if (isDarkTheme) {
+                html.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                showToast('Aydınlık mod aktif', 'success');
+            } else {
+                const preferredDark = localStorage.getItem('preferredDarkTheme') || 'dark';
+                html.setAttribute('data-theme', preferredDark);
+                localStorage.setItem('theme', preferredDark);
+                showToast('Karanlık mod aktif', 'success');
+            }
+
+            updateThemeIconUye();
+            temaKartlariniGuncelle(html.getAttribute('data-theme'));
+        }
+
+        function updateThemeIconUye() {
+            const themeIcon = document.getElementById('themeIconUye');
+            if (!themeIcon) return;
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            themeIcon.textContent = currentTheme === 'light' ? 'dark_mode' : 'light_mode';
+        }
+
+        function temaSecimDegistirUye(tema) {
+            document.documentElement.setAttribute('data-theme', tema);
+            localStorage.setItem('theme', tema);
+
+            // Koyu tema seçildiyse tercih edilen koyu tema olarak kaydet
+            if (tema !== 'light') {
+                localStorage.setItem('preferredDarkTheme', tema);
+            }
+
+            temaKartlariniGuncelle(tema);
+
+            const temaIsimleri = {
+                'light': 'Açık Tema',
+                'dark': 'Koyu Tema',
+                'amoled': 'AMOLED',
+                'midnight': 'Gece Mavisi'
+            };
+            showToast(`${temaIsimleri[tema]} uygulandı`, 'success');
+        }
+
+        function temaKartlariniGuncelle(tema) {
+            document.querySelectorAll('.theme-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.themeValue === tema);
+            });
+        }
+
+        // Accent renk yönetimi
+        const accentRenkler = {
+            green: { primary: '#13ec37', hover: '#0fd630', light: 'rgba(19, 236, 55, 0.2)' },
+            blue: { primary: '#3b82f6', hover: '#2563eb', light: 'rgba(59, 130, 246, 0.2)' },
+            purple: { primary: '#8b5cf6', hover: '#7c3aed', light: 'rgba(139, 92, 246, 0.2)' },
+            orange: { primary: '#f97316', hover: '#ea580c', light: 'rgba(249, 115, 22, 0.2)' },
+            pink: { primary: '#ec4899', hover: '#db2777', light: 'rgba(236, 72, 153, 0.2)' },
+            cyan: { primary: '#06b6d4', hover: '#0891b2', light: 'rgba(6, 182, 212, 0.2)' }
+        };
+
+        function accentRenkDegistirUye(renk) {
+            const renkDegerleri = accentRenkler[renk];
+            if (!renkDegerleri) return;
+
+            document.documentElement.style.setProperty('--primary-color', renkDegerleri.primary);
+            document.documentElement.style.setProperty('--primary-hover', renkDegerleri.hover);
+            document.documentElement.style.setProperty('--primary-light', renkDegerleri.light);
+
+            localStorage.setItem('accentColor', renk);
+            accentKartlariniGuncelleUye();
+        }
+
+        function accentKartlariniGuncelleUye() {
+            const savedAccent = localStorage.getItem('accentColor') || 'green';
+            document.querySelectorAll('.accent-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.accent === savedAccent);
+            });
+        }
+
+        function kaydedilmisAccentUygulaUye() {
+            const savedAccent = localStorage.getItem('accentColor');
+            if (savedAccent && accentRenkler[savedAccent]) {
+                const renkDegerleri = accentRenkler[savedAccent];
+                document.documentElement.style.setProperty('--primary-color', renkDegerleri.primary);
+                document.documentElement.style.setProperty('--primary-hover', renkDegerleri.hover);
+                document.documentElement.style.setProperty('--primary-light', renkDegerleri.light);
+            }
+        }
+
+        // Toast mesajı göster
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('liveToast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.className = 'toast align-items-center border-0 text-white';
+            toast.classList.add(type === 'success' ? 'bg-success' : 'bg-danger');
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+        }
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!uyeToken) {
+                window.location.href = '/login';
+                return;
+            }
+
+            temaUygula();
+            kaydedilmisAccentUygulaUye();
+            accentKartlariniGuncelleUye();
+
+            // Kullanıcı adını göster
+            document.getElementById('sidebarUserName').textContent = uyeBilgileri.adSoyad || 'Üye';
+
+            // Profil modal bilgilerini doldur
+            document.getElementById('modalProfilBaslik').textContent = uyeBilgileri.adSoyad || '-';
+            document.getElementById('modalProfilKullaniciAdi').value = uyeBilgileri.kullaniciAdi || '-';
+            document.getElementById('modalProfilEmail').value = uyeBilgileri.email || '-';
+            document.getElementById('modalProfilTelefon').value = uyeBilgileri.telefon || '-';
+
+            // Kategorileri ve kitapları yükle
+            portalKategorileriYukle();
+            portalKitaplariYukle();
+        });
+
+        // Şifre değiştir
+        async function uyeSifreDegistir() {
+            const mevcutSifre = document.getElementById('uyeMevcutSifre').value;
+            const yeniSifre = document.getElementById('uyeYeniSifre').value;
+            const yeniSifreTekrar = document.getElementById('uyeYeniSifreTekrar').value;
+
+            // Şifre alanları boşsa işlem yapma
+            if (!mevcutSifre && !yeniSifre && !yeniSifreTekrar) {
+                bootstrap.Modal.getInstance(document.getElementById('uyeProfilModal')).hide();
+                return;
+            }
+
+            if (!mevcutSifre || !yeniSifre || !yeniSifreTekrar) {
+                showToast('Tüm şifre alanlarını doldurun', 'error');
+                return;
+            }
+
+            if (yeniSifre !== yeniSifreTekrar) {
+                showToast('Yeni şifreler eşleşmiyor', 'error');
+                return;
+            }
+
+            if (yeniSifre.length < 4) {
+                showToast('Şifre en az 4 karakter olmalı', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/uye/sifre-degistir', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${uyeToken}`
+                    },
+                    body: JSON.stringify({ mevcutSifre, yeniSifre })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showToast('Şifre başarıyla değiştirildi', 'success');
+                    // Alanları temizle
+                    document.getElementById('uyeMevcutSifre').value = '';
+                    document.getElementById('uyeYeniSifre').value = '';
+                    document.getElementById('uyeYeniSifreTekrar').value = '';
+                    // Modalı kapat
+                    bootstrap.Modal.getInstance(document.getElementById('uyeProfilModal')).hide();
+                } else {
+                    showToast(data.message || 'Şifre değiştirilemedi', 'error');
+                }
+            } catch (error) {
+                showToast('Bir hata oluştu', 'error');
+            }
+        }
+
+        // Bölüm değiştir
+        function portalBolumDegistir(bolum) {
+            // Tüm bölümleri gizle
+            document.querySelectorAll('.main-content > div').forEach(div => {
+                div.classList.add('d-none');
+            });
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Seçilen bölümü göster
+            const bolumDiv = document.getElementById(bolum + '-bolumu');
+            if (bolumDiv) {
+                bolumDiv.classList.remove('d-none');
+            }
+
+            const navLink = document.getElementById('nav-' + bolum);
+            if (navLink) {
+                navLink.classList.add('active');
+            }
+
+            // Bölüme göre veri yükle
+            if (bolum === 'taleplerim') {
+                portalTalepleriYukle();
+            } else if (bolum === 'oduncaldiklarim') {
+                oduncAldiklarimYukle();
+            }
+        }
+
+        // Kategorileri yükle
+        async function portalKategorileriYukle() {
+            try {
+                const response = await fetch('/api/kategoriler');
+                kategoriler = await response.json();
+
+                const select = document.getElementById('portalKategoriFiltre');
+                kategoriler.forEach(kat => {
+                    const option = document.createElement('option');
+                    option.value = kat.kategori_id;
+                    option.textContent = kat.kategori_ismi;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Kategoriler yüklenemedi:', error);
+            }
+        }
+
+        // Kitapları yükle
+        async function portalKitaplariYukle() {
+            const listesi = document.getElementById('portalKitapListesi');
+            listesi.innerHTML = '<tr><td colspan="5" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Yükleniyor...</td></tr>';
+
+            try {
+                const response = await fetch('/api/kitaplar');
+                tumKitaplar = await response.json();
+                console.log('Kitaplar yüklendi:', tumKitaplar); // Debug için
+                portalKitaplariGoster(tumKitaplar);
+            } catch (error) {
+                listesi.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Kitaplar yüklenemedi</td></tr>';
+            }
+        }
+
+        // Kitapları göster
+        function portalKitaplariGoster(kitaplar) {
+            const listesi = document.getElementById('portalKitapListesi');
+
+            if (kitaplar.length === 0) {
+                listesi.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Gösterilecek kitap bulunamadı</td></tr>';
+                return;
+            }
+
+            let html = '';
+            kitaplar.forEach(kitap => {
+                // Durum kontrolü - "Rafta" ise mevcut, değilse ödünçte
+                const mevcutMu = !kitap.durum || kitap.durum === 'Rafta';
+
+                const durumBadge = mevcutMu
+                    ? '<span class="badge-available">Mevcut</span>'
+                    : '<span class="badge-borrowed">Ödünçte</span>';
+
+                const talepBtn = mevcutMu
+                    ? `<button class="btn btn-sm btn-primary-custom" onclick="kitapTalepModalAc(${kitap.kitap_id}, '${kitap.kitapAdi.replace(/'/g, "\\'")}', '${(kitap.yazar || '-').replace(/'/g, "\\'")}')">
+                        <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">send</span>
+                        Talep Et
+                       </button>`
+                    : '<span class="text-muted small">Müsait değil</span>';
+
+                html += `
+                    <tr>
+                        <td>
+                            <div class="fw-bold">${kitap.kitapAdi}</div>
+                            <small class="text-muted-custom">${kitap.yayinEvi || '-'} • ${kitap.basimYili || '-'}</small>
+                        </td>
+                        <td class="text-muted-custom">${kitap.yazar || '-'}</td>
+                        <td>${kitap.kategori_ismi ? `<span class="badge-category">${kitap.kategori_ismi}</span>` : '-'}</td>
+                        <td>${durumBadge}</td>
+                        <td class="text-end">${talepBtn}</td>
+                    </tr>
+                `;
+            });
+
+            listesi.innerHTML = html;
+        }
+
+        // Kitapları filtrele
+        function portalKitaplariFiltrele() {
+            const arama = document.getElementById('portalKitapArama').value.toLowerCase();
+            const kategoriId = document.getElementById('portalKategoriFiltre').value;
+            const durumFiltre = document.getElementById('portalDurumFiltre').value;
+
+            const filtrelenmis = tumKitaplar.filter(kitap => {
+                const aramaUygun = kitap.kitapAdi.toLowerCase().includes(arama) ||
+                    (kitap.yazar && kitap.yazar.toLowerCase().includes(arama));
+                const kategoriUygun = !kategoriId || kitap.kategori_id == kategoriId;
+
+                let durumUygun = true;
+                if (durumFiltre) {
+                    const mevcutMu = !kitap.durum || kitap.durum === 'Rafta';
+                    durumUygun = (durumFiltre === 'Mevcut' && mevcutMu) || (durumFiltre === 'Ödünçte' && !mevcutMu);
+                }
+
+                return aramaUygun && kategoriUygun && durumUygun;
+            });
+
+            portalKitaplariGoster(filtrelenmis);
+        }
+
+        // Modal gün göstergesini güncelle
+        function talepGunGuncelle(deger) {
+            document.getElementById('talepGunBadge').textContent = deger;
+        }
+
+        // Kitap talep modalı aç
+        function kitapTalepModalAc(kitapId, kitapAdi, yazar) {
+            document.getElementById('talepKitapId').value = kitapId;
+            document.getElementById('talepKitapAdi').textContent = kitapAdi;
+            document.getElementById('talepKitapYazar').textContent = yazar;
+            document.getElementById('talepGunSlider').value = 7;
+            document.getElementById('talepGunBadge').textContent = '7';
+
+            const modal = new bootstrap.Modal(document.getElementById('kitapTalepModal'));
+            modal.show();
+        }
+
+        // Kitap talep gönder
+        async function kitapTalepGonder() {
+            const kitapId = document.getElementById('talepKitapId').value;
+            const talepGun = parseInt(document.getElementById('talepGunSlider').value);
+
+            try {
+                const response = await fetch('/api/uye/talep', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${uyeToken}`
+                    },
+                    body: JSON.stringify({ kitapId, talepGun })
+                });
+
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    showToast('Oturumunuz sona erdi, tekrar giriş yapın', 'error');
+                    setTimeout(() => {
+                        localStorage.removeItem('uyeToken');
+                        localStorage.removeItem('uyeBilgileri');
+                        window.location.href = '/login';
+                    }, 1500);
+                    return;
+                }
+
+                if (response.ok && data.success) {
+                    showToast('Talep başarıyla oluşturuldu!', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('kitapTalepModal')).hide();
+                } else {
+                    showToast(data.message || 'Talep oluşturulamadı', 'error');
+                }
+            } catch (error) {
+                showToast('Bir hata oluştu', 'error');
+            }
+        }
+
+        // Ödünç aldıklarımı yükle
+        async function oduncAldiklarimYukle() {
+            const listesi = document.getElementById('oduncAldiklarimListesi');
+            listesi.innerHTML = '<tr><td colspan="5" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Yükleniyor...</td></tr>';
+
+            try {
+                const response = await fetch('/api/uye/oduncdakiler', {
+                    headers: {
+                        'Authorization': `Bearer ${uyeToken}`
+                    }
+                });
+
+                const kitaplar = await response.json();
+
+                if (kitaplar.length === 0) {
+                    listesi.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Ödünç aldığınız kitap bulunmuyor</td></tr>';
+                    return;
+                }
+
+                const bugun = new Date();
+                let html = '';
+
+                kitaplar.forEach(kitap => {
+                    const alis = new Date(kitap.oduncTarihi);
+                    const iade = new Date(kitap.teslimTarihi);
+                    const kalanGun = Math.ceil((iade - bugun) / (1000 * 60 * 60 * 24));
+
+                    const alisTarih = alis.toLocaleDateString('tr-TR');
+                    const iadeTarih = iade.toLocaleDateString('tr-TR');
+
+                    let kalanBadge = '';
+                    if (kalanGun < 0) {
+                        kalanBadge = `<span class="badge bg-danger">${Math.abs(kalanGun)} gün gecikmiş</span>`;
+                    } else if (kalanGun <= 2) {
+                        kalanBadge = `<span class="badge bg-warning text-dark">${kalanGun} gün</span>`;
+                    } else {
+                        kalanBadge = `<span class="badge bg-success">${kalanGun} gün</span>`;
+                    }
+
+                    html += `
+                        <tr>
+                            <td>
+                                <div class="fw-bold">${kitap.kitapAdi}</div>
+                                <small class="text-muted">${kitap.yazar || '-'}</small>
+                            </td>
+                            <td class="text-muted">${alisTarih}</td>
+                            <td class="text-muted">${iadeTarih}</td>
+                            <td>${kalanBadge}</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary" onclick="uzatmaModalAc(${kitap.kitap_id}, '${kitap.kitapAdi.replace(/'/g, "\\'")}', '${iadeTarih}')">
+                                    <span class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle;">schedule</span>
+                                    Süre Uzat
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                listesi.innerHTML = html;
+
+            } catch (error) {
+                console.error('Ödünç kitaplar yüklenemedi:', error);
+                listesi.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Veriler yüklenemedi</td></tr>';
+            }
+        }
+
+        // Uzatma gün güncelle
+        function uzatmaGunGuncelle(deger) {
+            document.getElementById('uzatmaGunBadge').textContent = deger;
+        }
+
+        // Uzatma modalı aç
+        function uzatmaModalAc(kitapId, kitapAdi, mevcutTarih) {
+            document.getElementById('uzatmaKitapId').value = kitapId;
+            document.getElementById('uzatmaKitapAdi').textContent = kitapAdi;
+            document.getElementById('uzatmaMevcutTarih').textContent = mevcutTarih;
+            document.getElementById('uzatmaGunSlider').value = 3;
+            document.getElementById('uzatmaGunBadge').textContent = '3';
+
+            const modal = new bootstrap.Modal(document.getElementById('uzatmaModal'));
+            modal.show();
+        }
+
+        // Uzatma talebi gönder
+        async function uzatmaTalebiGonder() {
+            const kitapId = document.getElementById('uzatmaKitapId').value;
+            const ekGun = parseInt(document.getElementById('uzatmaGunSlider').value);
+
+            try {
+                const response = await fetch('/api/uye/uzatma-talep', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${uyeToken}`
+                    },
+                    body: JSON.stringify({ kitapId, ekGun })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showToast('Uzatma talebi oluşturuldu!', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('uzatmaModal')).hide();
+                } else {
+                    showToast(data.message || 'Talep oluşturulamadı', 'error');
+                }
+            } catch (error) {
+                showToast('Bir hata oluştu', 'error');
+            }
+        }
+
+        // Talepleri yükle
+        async function portalTalepleriYukle() {
+            const listesi = document.getElementById('taleplerListesi');
+            listesi.innerHTML = '<tr><td colspan="4" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Yükleniyor...</td></tr>';
+
+            try {
+                const response = await fetch('/api/uye/taleplerim', {
+                    headers: {
+                        'Authorization': `Bearer ${uyeToken}`
+                    }
+                });
+
+                const talepler = await response.json();
+
+                if (!talepler.length) {
+                    listesi.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Henüz talebiniz yok</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                talepler.forEach(talep => {
+                    const durumBadge = talep.durum === 'beklemede'
+                        ? '<span class="badge bg-warning text-dark">Beklemede</span>'
+                        : talep.durum === 'onaylandi'
+                            ? '<span class="badge bg-success">Onaylandı</span>'
+                            : '<span class="badge bg-danger">Reddedildi</span>';
+
+                    html += `
+                        <tr>
+                            <td class="fw-bold">${talep.kitapAdi}</td>
+                            <td class="text-muted-custom">${talep.yazar || '-'}</td>
+                            <td class="text-muted-custom">${new Date(talep.talep_tarihi).toLocaleDateString('tr-TR')}</td>
+                            <td>${durumBadge}</td>
+                        </tr>
+                    `;
+                });
+
+                listesi.innerHTML = html;
+            } catch (error) {
+                listesi.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Talepler yüklenemedi</td></tr>';
+            }
+        }
+
+        // Çıkış yap
+        function portalCikis() {
+            localStorage.removeItem('uyeToken');
+            localStorage.removeItem('uyeBilgileri');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+
+</html>

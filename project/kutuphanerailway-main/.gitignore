@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Database files
+*.sql
+!railway_schema.sql
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# MySQL Workbench
+*.mwb
+*.mwb.bak
+
+# Backup files
+*_yedek.sql
+*_backup.sql
+
